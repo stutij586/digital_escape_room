@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Escape Room: The Locked Study</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <p class="eyebrow">THE MYSTERY VAULT • BY STUTI</p>
+      <h1>DIGITAL ESCAPE ROOM: THE LOCKED STUDY</h1>
+    </div>
+    <div class="header-actions">
+      <span class="header-tag">THINK • INSPECT • ESCAPE</span>
+      <button id="soundToggleButton" class="icon-toggle" type="button" aria-pressed="true" title="Toggle sound effects">
+        🔊 Sound On
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Welcome screen -->
+    <section id="welcomeScreen" class="screen active">
+      <div class="welcome-card">
+        <p class="eyebrow">YOUR MISSION STARTS HERE</p>
+        <h2>Escape the Locked Study</h2>
+        <p class="intro">
+          You wake up locked inside an old scholar's study. Inspect objects in the room,
+          switch on the ultraviolet lamp to uncover hidden markings, and solve four
+          connected puzzles before time runs out.
+        </p>
+
+        <div class="welcome-facts">
+          <span>🔍 Interactive Room</span>
+          <span>🟣 UV Blacklight Clues</span>
+          <span>🔐 4 Connected Puzzles</span>
+          <span>🏆 Rank &amp; Time Bonus</span>
+        </div>
+
+        <div class="difficulty-picker" role="group" aria-label="Select difficulty">
+          <button type="button" class="difficulty-btn" data-difficulty="relaxed">
+            <strong>Explorer</strong>
+            <small>8:00 • -5 pt hints</small>
+          </button>
+          <button type="button" class="difficulty-btn selected" data-difficulty="normal">
+            <strong>Detective</strong>
+            <small>5:00 • -10 pt hints</small>
+          </button>
+          <button type="button" class="difficulty-btn" data-difficulty="hard">
+            <strong>Speedrunner</strong>
+            <small>3:00 • 1.5x score</small>
+          </button>
+        </div>
+
+        <div class="welcome-buttons">
+          <button id="startButton" class="primary-button" type="button">Enter the Study</button>
+          <button id="howToPlayButton" class="secondary-button" type="button">How to Play</button>
+        </div>
+
+        <div class="records-row">
+          <p class="high-score">Best score (<span id="recordDiffScore">Detective</span>): <strong id="bestScoreWelcome">0</strong></p>
+          <p class="high-score">Fastest escape (<span id="recordDiffTime">Detective</span>): <strong id="bestTimeWelcome">--:--</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main game screen -->
+    <section id="gameScreen" class="screen">
+      <div class="game-heading">
+        <div>
+          <p class="eyebrow">MISSION IN PROGRESS • <span id="difficultyBadge">DETECTIVE</span></p>
+          <h2>The Locked Study</h2>
+        </div>
+        <div class="stats">
+          <div class="stat-box"><span>TIME LEFT</span><strong id="timer">05:00</strong></div>
+          <div class="stat-box"><span>SCORE</span><strong id="score">0</strong></div>
+          <div class="stat-box"><span>PUZZLE</span><strong id="puzzleNumber">1 / 4</strong></div>
+          <div class="stat-box"><span>DISCOVERED</span><strong id="cluesFound">0 / 7</strong></div>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-label="Puzzle progress">
+        <div id="progressBar"></div>
+      </div>
+
+      <div class="game-layout">
+        <!-- Interactive room -->
+        <section class="room-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Explore the Study</h3>
+              <span>Click any object to inspect it. Click inventory chips to review clues.</span>
+            </div>
+            <div class="room-tools">
+              <button id="uvToggleButton" class="uv-button" type="button" aria-pressed="false">
+                🟣 UV Lamp: OFF
+              </button>
+              <button id="pauseButton" class="secondary-button compact-btn" type="button" aria-pressed="false">
+                ⏸ Pause
+              </button>
+            </div>
+          </div>
+
+          <div id="roomScene" class="room-scene">
+            <div class="wall-wainscot"></div>
+            <div class="floor-rug"></div>
+
+            <!-- Moonlit Window -->
+            <div class="window" aria-hidden="true">
+              <div class="moon"></div>
+              <div class="star s1"></div>
+              <div class="star s2"></div>
+              <div class="star s3"></div>
+              <span class="window-frame-v"></span>
+              <span class="window-frame-h"></span>
+              <span class="uv-chalk">UV ACTIVE</span>
+            </div>
+
+            <!-- Analog Wall Clock fixed at 7:00 -->
+            <button class="room-object wall-clock" data-object="clock" type="button" aria-label="Inspect wall clock">
+              <span class="clock-face" aria-hidden="true">
+                <span class="clock-mark m12"></span>
+                <span class="clock-mark m3"></span>
+                <span class="clock-mark m6"></span>
+                <span class="clock-mark m9"></span>
+                <span class="clock-hand hour-hand"></span>
+                <span class="clock-hand minute-hand"></span>
+                <span class="clock-pin"></span>
+              </span>
+              <small>Wall Clock</small>
+            </button>
+
+            <!-- Painting that tilts aside to reveal color sequence -->
+            <div class="painting-slot">
+              <div class="painting-secret" aria-hidden="true">
+                <span class="secret-title">ORDER</span>
+                <span class="swatch-row">
+                  <span class="swatch teal" title="Teal"></span>
+                  <span class="swatch-arrow">→</span>
+                  <span class="swatch blue" title="Blue"></span>
+                  <span class="swatch-arrow">→</span>
+                  <span class="swatch gold" title="Gold"></span>
+                </span>
+              </div>
+              <button class="room-object painting" data-object="painting" type="button" aria-label="Inspect framed painting">
+                <span class="painting-art" aria-hidden="true">
+                  <span class="art-moon"></span>
+                  <span class="art-hill"></span>
+                </span>
+                <small>Painting</small>
+              </button>
+            </div>
+
+            <!-- Bookshelf with 3 colored volumes (UV reveals digits) -->
+            <button class="room-object bookshelf" data-object="bookshelf" type="button" aria-label="Inspect colored books on shelf">
+              <span class="shelf-books" aria-hidden="true">
+                <span class="spine spine-blue"><em class="uv-digit">4</em></span>
+                <span class="spine spine-gold"><em class="uv-digit">9</em></span>
+                <span class="spine spine-teal"><em class="uv-digit">2</em></span>
+              </span>
+              <small>Bookshelf</small>
+            </button>
+
+            <!-- 3 Flickering Candles on Wall Sconce -->
+            <button class="room-object candles-sconce" data-object="candles" type="button" aria-label="Inspect lit candles">
+              <span class="candle-group" aria-hidden="true">
+                <span class="candle"><span class="flame"></span></span>
+                <span class="candle tall"><span class="flame"></span></span>
+                <span class="candle"><span class="flame"></span></span>
+              </span>
+              <small>Candles</small>
+            </button>
+
+            <!-- Study Desk with Lamp, Old Book, and Brass Safe -->
+            <div class="desk">
+              <button class="room-object desk-lamp" data-object="lamp" type="button" aria-label="Inspect and toggle UV desk lamp">
+                <span class="lamp-shade" aria-hidden="true"></span>
+                <span class="lamp-stem" aria-hidden="true"></span>
+                <small>UV Lamp</small>
+              </button>
+              <button class="room-object desk-book" data-object="book" type="button" aria-label="Inspect old leather book">
+                <span class="book-icon" aria-hidden="true">📕</span>
+                <small>Old Tome</small>
+              </button>
+              <button class="room-object desk-box" data-object="box" type="button" aria-label="Inspect brass safe box">
+                <span class="box-icon" aria-hidden="true">🔐</span>
+                <small>Brass Safe</small>
+              </button>
+            </div>
+
+            <!-- Interactive Exit Door -->
+            <button class="room-object room-door" data-object="door" type="button" aria-label="Inspect exit door">
+              <span class="door-led" aria-hidden="true"></span>
+              <span class="door-panel-top" aria-hidden="true"></span>
+              <span class="door-label">EXIT</span>
+              <span class="door-knob" aria-hidden="true"></span>
+            </button>
+
+            <p class="scene-caption">Search every corner. Toggle UV light to reveal hidden ink.</p>
+
+            <!-- Pause Overlay -->
+            <div id="pauseOverlay" class="pause-overlay hidden">
+              <div class="pause-box">
+                <h3>Game Paused</h3>
+                <p>The countdown timer is frozen while you take a breather.</p>
+                <button id="resumeButton" class="primary-button" type="button">Resume Investigation</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-controls">
+            <button id="restartButton" class="secondary-button" type="button">Restart Game</button>
+            <button id="resetButton" class="danger-button" type="button">Reset Records</button>
+          </div>
+        </section>
+
+        <!-- Puzzle & Clue Panel -->
+        <section class="puzzle-panel">
+          <div class="puzzle-header-row">
+            <p id="levelLabel" class="eyebrow">PUZZLE 1 OF 4</p>
+            <span id="solvedCodesBadge" class="solved-codes">Codes: —</span>
+          </div>
+          <h3 id="puzzleTitle">The Silent Clock</h3>
+          <p id="puzzleDescription" class="puzzle-description">
+            Inspect the wall clock and enter the frozen hour it displays.
+          </p>
+
+          <div class="clue-area">
+            <div class="clue-heading">
+              <h4>Clue / Discovery</h4>
+              <span id="clueSourceTag">Room Note</span>
+            </div>
+            <p id="clueText">Click an object in the room to investigate it.</p>
+          </div>
+
+          <div class="inventory-area">
+            <h4>Your Clues (click to review)</h4>
+            <ul id="inventoryList"><li class="empty-clue">No clues collected yet.</li></ul>
+          </div>
+
+          <div class="input-section">
+            <label for="answerInput">Lock Keypad / Answer</label>
+            <div class="answer-row">
+              <input id="answerInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter your answer">
+              <button id="submitButton" class="primary-button" type="button">Unlock</button>
+            </div>
+
+            <div class="keypad" aria-label="On-screen numeric keypad">
+              <button type="button" class="key-btn" data-key="1">1</button>
+              <button type="button" class="key-btn" data-key="2">2</button>
+              <button type="button" class="key-btn" data-key="3">3</button>
+              <button type="button" class="key-btn" data-key="4">4</button>
+              <button type="button" class="key-btn" data-key="5">5</button>
+              <button type="button" class="key-btn" data-key="6">6</button>
+              <button type="button" class="key-btn" data-key="7">7</button>
+              <button type="button" class="key-btn" data-key="8">8</button>
+              <button type="button" class="key-btn" data-key="9">9</button>
+              <button type="button" class="key-btn key-action" data-key="clear">CLR</button>
+              <button type="button" class="key-btn" data-key="0">0</button>
+              <button type="button" class="key-btn key-action" data-key="back">⌫</button>
+            </div>
+          </div>
+
+          <p id="feedback" aria-live="polite"></p>
+
+          <div class="puzzle-actions">
+            <button id="hintButton" class="hint-button" type="button">Get Hint (-10 pts)</button>
+            <button id="instructionsButton" class="secondary-button" type="button">Instructions</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Result screen -->
+    <section id="resultScreen" class="screen">
+      <div class="result-card">
+        <div id="resultIcon" class="result-icon">🏆</div>
+        <p class="eyebrow" id="resultEyebrow">MISSION COMPLETE</p>
+        <h2 id="resultTitle">You Escaped!</h2>
+        <p id="resultBadge" class="result-badge">Rank S • Master Detective</p>
+        <p id="resultMessage">You solved all four puzzles and unlocked the exit door.</p>
+
+        <div class="result-stats">
+          <div class="result-stat">
+            <span>FINAL SCORE</span>
+            <strong id="finalScore">0</strong>
+          </div>
+          <div class="result-stat">
+            <span>ESCAPE TIME</span>
+            <strong id="resultTime">00:00</strong>
+          </div>
+          <div class="result-stat">
+            <span>PUZZLES SOLVED</span>
+            <strong id="resultPuzzles">4 / 4</strong>
+          </div>
+        </div>
+
+        <p id="resultBreakdown" class="result-breakdown"></p>
+
+        <div class="welcome-buttons">
+          <button id="playAgainButton" class="primary-button" type="button">Play Again</button>
+          <button id="homeButton" class="secondary-button" type="button">Back to Home</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- How to Play Modal -->
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">How to Play</h3>
+      <ul class="help-list">
+        <li><strong>Inspect the Study:</strong> Click objects in the room (+5 pts per new discovery) to gather clues.</li>
+        <li><strong>Use the UV Lamp:</strong> Toggle the UV Lamp to reveal hidden numbers and markings invisible in normal light.</li>
+        <li><strong>Solve 4 Connected Puzzles:</strong> Enter codes via keyboard or the on-screen keypad (+30 pts per puzzle, multiplied on Speedrunner mode).</li>
+        <li><strong>Watch Your Score:</strong> Wrong answers deduct 5 pts, and hints deduct points based on difficulty.</li>
+        <li><strong>Beat the Clock:</strong> Escaping early awards a time bonus!</li>
+      </ul>
+      <button id="closeModalButton" class="primary-button" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (replaces browser confirm) -->
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <p id="confirmMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="confirmCancelButton" class="secondary-button" type="button">Cancel</button>
+        <button id="confirmOkButton" class="danger-button" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Created by Stuti (Enrollment No: 0818CS241326) • Built with HTML, CSS and JavaScript</footer>
+</body>
+</html>
